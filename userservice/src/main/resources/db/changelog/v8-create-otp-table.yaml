@@ -1,0 +1,77 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-otps-table
+      author: James Masika
+      changes:
+        - createTable:
+            tableName: otps
+            columns:
+              - column:
+                  name: id
+                  type: BIGSERIAL
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: code
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: used
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 2-create-otps-email-type-index
+      author: James Masika
+      changes:
+        - createIndex:
+            indexName: idx_otps_email_type
+            tableName: otps
+            columns:
+              - column:
+                  name: email
+              - column:
+                  name: type
+
+  - changeSet:
+      id: 3-create-otps-email-type-used-created-index
+      author: James Masika
+      comment: Speeds up the "most recent unused OTP for email+type" lookup query
+      changes:
+        - createIndex:
+            indexName: idx_otps_lookup
+            tableName: otps
+            columns:
+              - column:
+                  name: email
+              - column:
+                  name: type
+              - column:
+                  name: used
+              - column:
+                  name: created_at

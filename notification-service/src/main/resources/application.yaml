@@ -1,8 +1,15 @@
+server:
+  port: 8087
+
 spring:
   application:
     name: notification-service
+  datasource:
+    url: jdbc:postgresql://localhost:5435/notification_db?autoReconnect=true
+    username: ${DATABASE_USERNAME:notification_user}
+    password: ${DATABASE_PASSWORD:notification_pass}
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:29092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
       group-id: notification-service
       auto-offset-reset: earliest
@@ -10,15 +17,20 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: "com.notification_service.notification.event"
+        session.timeout.ms: 30000
+        heartbeat.interval.ms: 3000
+        request.timeout.ms: 60000
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  resend:
+    api-key: ${RESEND_API_KEY:re}
   mail:
-    host: ${SPACESHIP_SMTP_HOST}
+    host: ${SPACESHIP_SMTP_HOST:smtp.spacemail.com}
     port: ${SPACESHIP_SMTP_PORT:587}
-    username: ${SPACESHIP_SMTP_USER}
-    password: ${SPACESHIP_SMTP_PASS}
-    from: ${SPACESHIP_FROM_EMAIL}
+    username: ${SPACESHIP_SMTP_USER:support@waridi.org}
+    password: ${SPACESHIP_SMTP_PASS:7Masika..}
+    from: ${SPACESHIP_FROM_EMAIL:support@waridi.org}
     properties:
       mail:
         smtp:
@@ -27,4 +39,5 @@ spring:
             enable: true
 
 notification:
-  from-email: ${SPACESHIP_FROM_EMAIL}
+  from-email: ${SPACESHIP_FROM_EMAIL:support@waridi.org}
+

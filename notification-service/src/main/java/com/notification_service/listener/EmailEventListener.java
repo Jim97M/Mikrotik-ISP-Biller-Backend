@@ -22,7 +22,7 @@ public class EmailEventListener {
     @KafkaListener(topics = "email-request-topic", groupId = "notification-group")
     public void handleEmailRequest(EmailRequestEvent event) {
         logger.info("Received email request for: {}", event.getTo());
-        emailService.sendSimpleEmail(event.getTo(), event.getSubject(), event.getBody());
-        // Optionally produce a success/failure event to another topic
+        emailService.sendEmail(event.getTo(), event.getSubject(), event.getBody());
+
     }
 }

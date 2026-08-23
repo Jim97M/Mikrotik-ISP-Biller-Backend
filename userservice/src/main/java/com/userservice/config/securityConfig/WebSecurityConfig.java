@@ -1,8 +1,7 @@
 package com.userservice.config.securityConfig;
 
-import com.sales_crm.security.jwt.CustomAuthenticationEntryPoint;
-import com.sales_crm.security.jwt.AuthTokenFilter;
-import com.sales_crm.security.service.UserDetailsServiceImpl;
+import com.userservice.security.jwt.AuthTokenFilter;
+import com.userservice.security.jwt.CustomAuthenticationEntryPoint;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,8 +35,6 @@ public class WebSecurityConfig {
         this.corsConfigurationSource = corsConfigurationSource;
     }
 
-    @Autowired
-
 
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
@@ -70,7 +67,7 @@ public class WebSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/**", "/api/auth/signup", "/api/auth/login", "/api/auth/verify-otp", "/api/auth/logout", "/api/v1/role/**", "/api/v1/services/**","/api/deliveries/**","/api/deliveries/update-delivery-and-items/**", "/api/variants/**", "/api/activity/**").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/auth/register", "/api/auth/login", "/api/auth/verify-otp", "/api/auth/logout", "/api/v1/role/**", "/api/v1/services/**","/api/deliveries/**","/api/deliveries/update-delivery-and-items/**", "/api/variants/**", "/api/activity/**").permitAll()
                         .requestMatchers(SWAGGER_WHITELIST).permitAll()
                         .requestMatchers("/api/available-services/**", "/api/user-roles/**", "/api/role-permissions/**", "/api/service-permissions/**", "/api/deliveries/**", "/api/customers/**", "/api/opportunities/**").permitAll()
                         .requestMatchers("/api/orders/**", "/api/reports/**", "/api/databasemetadata/**", "/api/rolepermissions/**", "/api/territory/**", "/api/servicepermissions/**", "/api/taxes/**", "/api/files/**", "/api/unitmeasures/**").authenticated()

@@ -5,6 +5,7 @@ import com.userservice.entity.RolePermissions;
 import com.userservice.entity.User;
 import com.userservice.repository.RolePermissionsRepository;
 import com.userservice.repository.UserRepository;
+import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,12 +26,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 @Service
+@AllArgsConstructor
 public class UserDetailsServiceImpl implements UserDetailsService {
     private final UserRepository userRepository;
     private final RolePermissionsRepository rolePermissionsRepository;
 
 
-    @Autowired
     private RedisTemplate<String, Object> redisTemplate;
 
     private static final String PERMISSIONS_CACHE_KEY = "user:permissions:";

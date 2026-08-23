@@ -9,6 +9,7 @@ volumes:
   auth-db-data:
   payment-db-data:
   notification-db-data:
+  portalmanagement-db-data:
 
 services:
 
@@ -104,7 +105,24 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
+  portalmanagement-db:
+    image: postgres:16-alpine
+    container_name: portalmanagement-db
+    environment:
+      POSTGRES_DB: portalmanagement_db
+      POSTGRES_USER: portalmanagement_user
+      POSTGRES_PASSWORD: portalmanagement_pass
+    ports:
+      - "5437:5432"
+    volumes:
+      - portalmanagement-db-data:/var/lib/postgresql/data
+    networks:
+      - microservices-net
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U portalmanagement_user -d portalmanagement_db" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   notification-db:
     image: postgres:16-alpine
     container_name: notification-db
@@ -195,7 +213,7 @@ services:
       - "8082:8082"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_DATASOURCE_URL: jdbc:postgresql://notification-db:5432/portalmanagement_db
+      SPRING_DATASOURCE_URL: jdbc:postgresql://portalmanagement_db:5437/portalmanagement_db
       SPRING_DATASOURCE_USERNAME: portal_user
       SPRING_DATASOURCE_PASSWORD: portal_pass
       SPRING_DATA_REDIS_HOST: redis
@@ -204,7 +222,7 @@ services:
       SPRING_CONFIG_IMPORT: optional:configserver:http://config-server:8888
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
     depends_on:
-      notification-db:
+      portalmanagement-db:
         condition: service_healthy
       redis:
         condition: service_healthy

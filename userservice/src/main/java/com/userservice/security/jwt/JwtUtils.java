@@ -1,5 +1,6 @@
 package com.userservice.security.jwt;
 
+import com.userservice.security.service.UserDetailsImpl;
 import io.jsonwebtoken.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

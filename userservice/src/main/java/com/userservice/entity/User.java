@@ -13,7 +13,6 @@ import lombok.*;
 
 import org.hibernate.annotations.*;
 import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CascadeType;
 
 @Entity
 @Table(name = "users")
@@ -62,12 +61,6 @@ public class User implements Serializable {
     private Boolean initial_password;
 
 
-    @Column(name = "verification_otp", length = 60, nullable = true)
-    private String verificationOtp;
-
-    @Column(name = "forgot_password_otp", length = 60, nullable = true)
-    private String forgotPasswordOtp;
-
     @Column(name = "otp_created_at", length = 60, nullable = true)
     private Long otpCreatedAt;
 
@@ -77,11 +70,6 @@ public class User implements Serializable {
             inverseJoinColumns = @JoinColumn(name = "role_id"))
     private List<UserRoles> roles = new ArrayList<>();
 
-    @Column(name = "verification_otp_created", length = 60, nullable = true)
-    private Long verificationOtpCreatedAt;
-
-    @Column(name = "reset_password_otp_created", length = 60, nullable = true)
-    private Long resetPasswordOtpCreatedAt;
 
     @Transient
     private String rawPassword;
@@ -253,22 +241,6 @@ public class User implements Serializable {
         this.password = password;
     }
 
-    public String getForgotPasswordOtp() {
-        return forgotPasswordOtp;
-    }
-
-    public void setForgotPasswordOtp(String forgotPasswordOtp) {
-        this.forgotPasswordOtp = forgotPasswordOtp;
-    }
-
-    public Long getResetPasswordOtpCreatedAt() {
-        return resetPasswordOtpCreatedAt;
-    }
-
-    public void setResetPasswordOtpCreatedAt(Long resetPasswordOtpCreatedAt) {
-        this.resetPasswordOtpCreatedAt = resetPasswordOtpCreatedAt;
-    }
-
     public String getRawPassword() {
         return rawPassword;
     }
@@ -302,13 +274,6 @@ public class User implements Serializable {
     }
 
 
-    public String getVerificationOtp() {
-        return verificationOtp;
-    }
-
-    public void setVerificationOtp(String verificationOtp) {
-        this.verificationOtp = verificationOtp;
-    }
 
     public Long getOtpCreatedAt() {
         return otpCreatedAt;
@@ -325,15 +290,6 @@ public class User implements Serializable {
     public void setRoles(List<UserRoles> roles) {
         this.roles = roles;
     }
-
-    public Long getVerificationOtpCreatedAt() {
-        return verificationOtpCreatedAt;
-    }
-
-    public void setVerificationOtpCreatedAt(Long verificationOtpCreatedAt) {
-        this.verificationOtpCreatedAt = verificationOtpCreatedAt;
-    }
-
 
 
     public String getFirstname() {

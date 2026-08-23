@@ -1,3 +1,7 @@
 spring:
   application:
     name: portal-management
+  datasource:
+    url: jdbc:postgresql://localhost:5437/portalmanagement_db?autoReconnect=true
+    username: ${DATABASE_USERNAME:portalmanagement_user}
+    password: ${DATABASE_PASSWORD:portalmanagement_pass}

@@ -4,7 +4,6 @@ server:
 spring:
   application:
     name: userservice
-
   datasource:
     url: jdbc:postgresql://localhost:5433/auth_db?autoReconnect=true
     username: ${DATABASE_USERNAME:auth_user}
@@ -14,3 +13,9 @@ spring:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     enabled: true
     default-schema: public
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+token:
+  expiration: 6000000
+  refreshexpiration: 1200000000
+  secret: tmsujjjjj0298u0hksabndjjjpdiayue89qweyquibdashbdapui213hd98qywhhjbdsalhkjsn78697000jk092hdnjkbdsfsj243567ycskhbnjkcsceq0cd8c

@@ -35,12 +35,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @Query("SELECT s FROM User s WHERE s = :currentUser")
     User findAnotherUser(User currentUser);
 
-    @Query("SELECT r FROM User u JOIN u.roles r WHERE u.id = :userId")
-    Roles findRolesByUserId(@Param("userId") Long userId);
-
-    @Query("SELECT u FROM User u WHERE u.userType = :userType")
-    List<User> getUsersByUserType(@Param("userType") UserType userType);
-//
 //    @Query("SELECT u FROM User u JOIN u.roles r WHERE r.roleKey = :roleKey")
 //    List<User> getUsersByRoleName(@Param("roleKey") String roleKey);
 
@@ -49,8 +43,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("SELECT s.email FROM User s WHERE s.email= :email")
     String getUserEmail(@Param("email") String email);
-
-    List<User> findByTerritoryId(Long territoryId);
 
 }
 

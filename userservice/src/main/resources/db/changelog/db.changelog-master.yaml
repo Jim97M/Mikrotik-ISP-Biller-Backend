@@ -11,3 +11,7 @@ databaseChangeLog:
       file: db/changelog/v5-create-permissions-table.yaml
   - include:
       file: db/changelog/v6-create-role-permissions-table.yaml
+  - include:
+      file: db/changelog/v7-create-refresh-token-table.yaml
+  - include:
+      file: db/changelog/v8-create-otp-table.yaml

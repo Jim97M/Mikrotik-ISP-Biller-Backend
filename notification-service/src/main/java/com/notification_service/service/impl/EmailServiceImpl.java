@@ -1,5 +1,7 @@
 package com.notification_service.service.impl;
 import com.notification_service.listener.EmailEventListener;
+import com.resend.Resend;
+import com.resend.services.emails.model.SendEmailRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,32 +16,29 @@ import org.slf4j.LoggerFactory;
 @RequiredArgsConstructor
 public class EmailServiceImpl implements EmailService {
 
-    private final JavaMailSender mailSender;
+    private final Resend resend;
 
-
-    private static final Logger logger  = LoggerFactory.getLogger(EmailEventListener.class);
+    @Value("${spring.resend.api-key}")
+    private String apiKey;
 
     @Value("${spring.mail.from}")
     private String fromEmail;
-    @Override
-    public void sendSimpleEmail(String to, String subject, String body) {
-        try {
-            SimpleMailMessage message = new SimpleMailMessage();
-            message.setFrom(fromEmail);
-            message.setTo(to);
-            message.setSubject(subject);
-            message.setText(body);
-            mailSender.send(message);
-            logger.info("Email sent to {}", to);
-        } catch (Exception e) {
-            logger.error("Failed to send email to {}: {}", to, e.getMessage());
-            throw new EmailSendingException("Email sending failed", e);
-        }
-    }
-}
 
-class EmailSendingException extends RuntimeException {
-    public EmailSendingException(String message, Throwable cause) {
-        super(message, cause);
+    public void sendEmail(String to, String subject, String body) {
+        Resend resend = new Resend(apiKey);
+        resend.emails().send(
+                SendEmailRequest.builder()
+                        .from(fromEmail)
+                        .to(to)
+                        .subject(subject)
+                        .html(body)
+                        .build()
+        );
+    }
+
+    class EmailSendingException extends RuntimeException {
+        public EmailSendingException(String message, Throwable cause) {
+            super(message, cause);
+        }
     }
 }
