@@ -50,10 +50,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
+		<!-- Source: https://mvnrepository.com/artifact/me.legrange/mikrotik -->
 		<dependency>
 			<groupId>me.legrange</groupId>
 			<artifactId>mikrotik</artifactId>
 			<version>3.0.8</version>
+			<scope>compile</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

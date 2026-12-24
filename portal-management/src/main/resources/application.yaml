@@ -7,3 +7,7 @@ spring:
     url: jdbc:postgresql://localhost:5437/portalmanagement_db?autoReconnect=true
     username: ${DATABASE_USERNAME:portalmanagement_user}
     password: ${DATABASE_PASSWORD:portalmanagement_pass}
+app:
+  encryption:
+    password: 3543teret34
+    salt: 3245abcd1234ef56

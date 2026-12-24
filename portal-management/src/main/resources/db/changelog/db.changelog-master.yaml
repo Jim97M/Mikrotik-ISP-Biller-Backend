@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-create-routers.yaml
+
+  - include:
+      file: db/changelog/002-create-packages.yaml
+
+  - include:
+      file: db/changelog/003-create-portal-sessions.yaml
