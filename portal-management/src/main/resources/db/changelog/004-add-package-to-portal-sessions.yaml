@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-package-to-portal-sessions
+      author: james
+      changes:
+        - addColumn:
+            tableName: portal_sessions
+            columns:
+              - column:
+                  name: package_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+
+        - addForeignKeyConstraint:
+            baseTableName: portal_sessions
+            baseColumnNames: package_id
+            constraintName: fk_portal_sessions_package
+            referencedTableName: packages
+            referencedColumnNames: id
+            onDelete: RESTRICT
+            onUpdate: CASCADE
