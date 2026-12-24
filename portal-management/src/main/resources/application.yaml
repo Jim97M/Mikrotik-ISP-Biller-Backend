@@ -3,6 +3,10 @@ server:
 spring:
   application:
     name: portal-management
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+    default-schema: public
   datasource:
     url: jdbc:postgresql://localhost:5437/portalmanagement_db?autoReconnect=true
     username: ${DATABASE_USERNAME:portalmanagement_user}

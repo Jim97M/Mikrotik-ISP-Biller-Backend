@@ -210,12 +210,12 @@ services:
       dockerfile: Dockerfile
     container_name: portal-management
     ports:
-      - "8082:8082"
+      - "8091:8091"
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      SPRING_DATASOURCE_URL: jdbc:postgresql://portalmanagement_db:5437/portalmanagement_db
-      SPRING_DATASOURCE_USERNAME: portal_user
-      SPRING_DATASOURCE_PASSWORD: portal_pass
+      SPRING_DATASOURCE_URL: jdbc:postgresql://portalmanagement-db:5432/portalmanagement_db
+      SPRING_DATASOURCE_USERNAME: portalmanagement_user
+      SPRING_DATASOURCE_PASSWORD: portalmanagement_pass
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/

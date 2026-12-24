@@ -23,7 +23,7 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 
 # REST API port
-EXPOSE 8082
+EXPOSE 8091
 # gRPC port
 EXPOSE 9090
 

@@ -29,6 +29,10 @@ public class PortalSession {
     @JoinColumn(name = "router_id", nullable = false)
     private Router router;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "package_id", nullable = false)
+    private Package pkg;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PortalSessionStatus status;
