@@ -10,7 +10,8 @@ import org.slf4j.LoggerFactory;
 import me.legrange.mikrotik.ApiConnection;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 import org.springframework.stereotype.Service;
-import java.util.HashMap;
+
+import javax.net.SocketFactory;
 import java.util.List;
 import java.util.Map;
 
@@ -25,18 +26,18 @@ public class MikrotikServiceImpl implements MikrotikService {
     @Override
     public void createHotspotUser(Router router, String username, String password, com.portal_management.entity.Package pkg) {
         try (ApiConnection connection = connect(router)) {
-            Map<String, String> params = new HashMap<>();
-            params.put("name", username);
-            params.put("password", password);
-            params.put("profile", pkg.getMikrotikProfile());
+            StringBuilder command = new StringBuilder("/ip/hotspot/user/add");
+            appendParameter(command, "name", username);
+            appendParameter(command, "password", password);
+            appendParameter(command, "profile", pkg.getMikrotikProfile());
 
             if (pkg.getType() == PackageType.TIME) {
-                params.put("limit-uptime", pkg.getLimitValue() + "s");
+                appendParameter(command, "limit-uptime", pkg.getLimitValue() + "s");
             } else {
-                params.put("limit-bytes-total", pkg.getLimitValue().toString());
+                appendParameter(command, "limit-bytes-total", pkg.getLimitValue().toString());
             }
 
-            connection.execute("/ip/hotspot/user/add", params);
+            connection.execute(command.toString());
             log.info("Created hotspot user '{}' on router '{}'", username, router.getName());
         } catch (Exception e) {
             throw new MikrotikIntegrationException(
@@ -47,12 +48,13 @@ public class MikrotikServiceImpl implements MikrotikService {
     @Override
     public void removeHotspotUser(Router router, String username) {
         try (ApiConnection connection = connect(router)) {
-            List<Map<String, String>> users = connection.execute(
-                    "/ip/hotspot/user/print", Map.of("?name", username));
+            String printCommand = appendParameter("/ip/hotspot/user/print", "?name", username);
+            List<Map<String, String>> users = connection.execute(printCommand);
 
             if (!users.isEmpty()) {
                 String internalId = users.get(0).get(".id");
-                connection.execute("/ip/hotspot/user/remove", Map.of(".id", internalId));
+                String removeCommand = appendParameter("/ip/hotspot/user/remove", ".id", internalId);
+                connection.execute(removeCommand);
                 log.info("Removed hotspot user '{}' on router '{}'", username, router.getName());
             }
         } catch (Exception e) {
@@ -64,8 +66,8 @@ public class MikrotikServiceImpl implements MikrotikService {
     @Override
     public long getBytesUsed(Router router, String username) {
         try (ApiConnection connection = connect(router)) {
-            List<Map<String, String>> users = connection.execute(
-                    "/ip/hotspot/user/print", Map.of("?name", username));
+            String printCommand = appendParameter("/ip/hotspot/user/print", "?name", username);
+            List<Map<String, String>> users = connection.execute(printCommand);
 
             if (users.isEmpty()) return 0L;
 
@@ -79,8 +81,20 @@ public class MikrotikServiceImpl implements MikrotikService {
     }
 
     private ApiConnection connect(Router router) throws Exception {
-        ApiConnection connection = ApiConnection.connect(router.getHost(), router.getApiPort());
+        ApiConnection connection = ApiConnection.connect(
+                SocketFactory.getDefault(),
+                router.getHost(),
+                router.getApiPort(),
+                ApiConnection.DEFAULT_CONNECTION_TIMEOUT);
         connection.login(router.getUsername(), textEncryptor.decrypt(router.getPassword()));
         return connection;
+    }
+
+    private void appendParameter(StringBuilder command, String name, String value) {
+        command.append(' ').append(name).append('=').append(value);
+    }
+
+    private String appendParameter(String command, String name, String value) {
+        return command + " " + name + "=" + value;
     }
 }
