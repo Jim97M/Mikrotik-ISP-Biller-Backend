@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import me.legrange.mikrotik.ApiConnection;
+import me.legrange.mikrotik.MikrotikApiException;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 import org.springframework.stereotype.Service;
 
@@ -40,6 +41,28 @@ public class MikrotikServiceImpl implements MikrotikService {
     @Override
     public void createHotspotUser(Router router, String username, String password, com.portal_management.entity.Package pkg) {
         try (ApiConnection connection = connect(router)) {
+            String profilePrintCommand = appendParameter(
+                    "/ip/hotspot/user/profile/print", "?name", pkg.getMikrotikProfile());
+            List<Map<String, String>> profiles = connection.execute(profilePrintCommand);
+            if (profiles.isEmpty()) {
+                throw new MikrotikApiException(
+                        "Hotspot profile '" + pkg.getMikrotikProfile()
+                                + "' does not exist on router " + router.getName());
+            }
+
+            List<Map<String, String>> allUsers = connection.execute("/ip/hotspot/user/print");
+            for (Map<String, String> existingUser : allUsers) {
+                if (username.equals(existingUser.get("name"))) {
+                    String internalId = existingUser.get(".id");
+                    if (internalId != null) {
+                        connection.execute(appendParameter(
+                                "/ip/hotspot/user/remove", ".id", internalId));
+                        log.info("Removed existing hotspot user '{}' from router '{}'",
+                                username, router.getName());
+                    }
+                }
+            }
+
             StringBuilder command = new StringBuilder("/ip/hotspot/user/add");
             appendParameter(command, "name", username);
             appendParameter(command, "password", password);
