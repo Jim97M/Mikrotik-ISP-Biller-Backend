@@ -41,10 +41,11 @@ public class MikrotikServiceImpl implements MikrotikService {
     @Override
     public void createHotspotUser(Router router, String username, String password, com.portal_management.entity.Package pkg) {
         try (ApiConnection connection = connect(router)) {
-            String profilePrintCommand = appendParameter(
-                    "/ip/hotspot/user/profile/print", "?name", pkg.getMikrotikProfile());
-            List<Map<String, String>> profiles = connection.execute(profilePrintCommand);
-            if (profiles.isEmpty()) {
+            List<Map<String, String>> profiles = connection.execute(
+                    "/ip/hotspot/user/profile/print");
+            boolean profileExists = profiles.stream()
+                    .anyMatch(profile -> pkg.getMikrotikProfile().equals(profile.get("name")));
+            if (!profileExists) {
                 throw new MikrotikApiException(
                         "Hotspot profile '" + pkg.getMikrotikProfile()
                                 + "' does not exist on router " + router.getName());
@@ -87,13 +88,13 @@ public class MikrotikServiceImpl implements MikrotikService {
     @Override
     public void removeHotspotUser(Router router, String username) {
         try (ApiConnection connection = connect(router)) {
-            String printCommand = appendParameter("/ip/hotspot/user/print", "?name", username);
-            List<Map<String, String>> users = connection.execute(printCommand);
-
-            if (!users.isEmpty()) {
-                String internalId = users.get(0).get(".id");
-                String removeCommand = appendParameter("/ip/hotspot/user/remove", ".id", internalId);
-                connection.execute(removeCommand);
+            List<Map<String, String>> users = connection.execute("/ip/hotspot/user/print");
+            for (Map<String, String> user : users) {
+                if (!username.equals(user.get("name"))) continue;
+                String internalId = user.get(".id");
+                if (internalId == null) continue;
+                connection.execute(appendParameter(
+                        "/ip/hotspot/user/remove", ".id", internalId));
                 log.info("Removed hotspot user '{}' on router '{}'", username, router.getName());
             }
         } catch (Exception e) {
@@ -105,13 +106,15 @@ public class MikrotikServiceImpl implements MikrotikService {
     @Override
     public long getBytesUsed(Router router, String username) {
         try (ApiConnection connection = connect(router)) {
-            String printCommand = appendParameter("/ip/hotspot/user/print", "?name", username);
-            List<Map<String, String>> users = connection.execute(printCommand);
-
-            if (users.isEmpty()) return 0L;
-
-            String bytesIn = users.get(0).getOrDefault("bytes-in", "0");
-            String bytesOut = users.get(0).getOrDefault("bytes-out", "0");
+            List<Map<String, String>> users = connection.execute("/ip/hotspot/user/print");
+            String bytesIn = "0";
+            String bytesOut = "0";
+            for (Map<String, String> user : users) {
+                if (!username.equals(user.get("name"))) continue;
+                bytesIn = user.getOrDefault("bytes-in", "0");
+                bytesOut = user.getOrDefault("bytes-out", "0");
+                break;
+            }
             return Long.parseLong(bytesIn) + Long.parseLong(bytesOut);
         } catch (Exception e) {
             throw new MikrotikIntegrationException(
