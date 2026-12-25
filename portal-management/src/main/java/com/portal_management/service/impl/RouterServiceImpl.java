@@ -6,6 +6,7 @@ import com.portal_management.payload.request.router.RouterRequest;
 import com.portal_management.payload.response.router.RouterResponse;
 import com.portal_management.repository.RouterRepository;
 import com.portal_management.service.RouterService;
+import com.portal_management.service.MikrotikService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.encrypt.TextEncryptor;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ public class RouterServiceImpl implements RouterService {
 
     private final RouterRepository routerRepository;
     private final TextEncryptor textEncryptor; // see encryption note below
+    private final MikrotikService mikrotikService;
 
     @Override
     public RouterResponse create(RouterRequest request) {
@@ -72,6 +74,13 @@ public class RouterServiceImpl implements RouterService {
             throw new RouterNotFoundException(id);
         }
         routerRepository.deleteById(id);
+    }
+
+    @Override
+    public void testConnection(Long id) {
+        Router router = routerRepository.findById(id)
+                .orElseThrow(() -> new RouterNotFoundException(id));
+        mikrotikService.testConnection(router);
     }
 
     private RouterResponse toResponse(Router router) {
