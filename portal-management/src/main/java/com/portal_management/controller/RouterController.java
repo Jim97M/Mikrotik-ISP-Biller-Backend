@@ -37,6 +37,12 @@ public class RouterController {
         return routerService.update(id, request);
     }
 
+    @PostMapping("/{id}/test")
+    public ResponseEntity<Void> testConnection(@PathVariable Long id) {
+        routerService.testConnection(id);
+        return ResponseEntity.ok().build();
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {

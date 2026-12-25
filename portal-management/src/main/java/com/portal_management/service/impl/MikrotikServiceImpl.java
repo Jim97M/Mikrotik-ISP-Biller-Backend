@@ -24,6 +24,20 @@ public class MikrotikServiceImpl implements MikrotikService {
     private final TextEncryptor textEncryptor;
 
     @Override
+    public void testConnection(Router router) {
+        try (ApiConnection connection = connect(router)) {
+            connection.execute("/system/resource/print");
+            log.info("Successfully connected to MikroTik router '{}' at {}:{}",
+                    router.getName(), router.getHost(), router.getApiPort());
+        } catch (Exception e) {
+            log.error("MikroTik connection test failed for router '{}' at {}:{}",
+                    router.getName(), router.getHost(), router.getApiPort(), e);
+            throw new MikrotikIntegrationException(
+                    "Failed to connect to MikroTik router " + router.getName(), e);
+        }
+    }
+
+    @Override
     public void createHotspotUser(Router router, String username, String password, com.portal_management.entity.Package pkg) {
         try (ApiConnection connection = connect(router)) {
             StringBuilder command = new StringBuilder("/ip/hotspot/user/add");
@@ -40,6 +54,8 @@ public class MikrotikServiceImpl implements MikrotikService {
             connection.execute(command.toString());
             log.info("Created hotspot user '{}' on router '{}'", username, router.getName());
         } catch (Exception e) {
+            log.error("Failed to create hotspot user '{}' on router '{}' ({}:{})",
+                    username, router.getName(), router.getHost(), router.getApiPort(), e);
             throw new MikrotikIntegrationException(
                     "Failed to create hotspot user on router " + router.getName(), e);
         }

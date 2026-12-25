@@ -11,4 +11,5 @@ public interface RouterService {
     List<RouterResponse> getAll();
     RouterResponse update(Long id, RouterRequest request);
     void delete(Long id);
+    void testConnection(Long id);
 }

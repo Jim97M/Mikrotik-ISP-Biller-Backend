@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MikrotikIntegrationException.class)
     public ResponseEntity<Map<String, Object>> handleMikrotikFailure(MikrotikIntegrationException exception) {
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                .body(error(HttpStatus.BAD_GATEWAY, exception.getMessage()));
+                .body(errorWithCause(HttpStatus.BAD_GATEWAY, exception));
     }
 
     private Map<String, Object> error(HttpStatus status, String message) {
@@ -37,5 +37,17 @@ public class GlobalExceptionHandler {
                 "status", status.value(),
                 "error", status.getReasonPhrase(),
                 "message", message);
+    }
+
+    private Map<String, Object> errorWithCause(HttpStatus status, MikrotikIntegrationException exception) {
+        String cause = exception.getCause() == null
+                ? null
+                : exception.getCause().getClass().getSimpleName() + ": " + exception.getCause().getMessage();
+        return Map.of(
+                "timestamp", LocalDateTime.now().toString(),
+                "status", status.value(),
+                "error", status.getReasonPhrase(),
+                "message", exception.getMessage(),
+                "cause", cause == null ? "Unknown MikroTik API failure" : cause);
     }
 }
