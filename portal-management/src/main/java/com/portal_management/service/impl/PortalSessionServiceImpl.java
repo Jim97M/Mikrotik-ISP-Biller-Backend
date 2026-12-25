@@ -48,9 +48,21 @@ public class PortalSessionServiceImpl implements PortalSessionService {
             throw new IllegalArgumentException("Client IP address is required");
         }
 
+        String clientMac = normalizeMac(request.getClientMac());
+        java.util.Optional<PortalSession> existing = portalSessionRepository
+                .findTopByClientMacAndRouterIdOrderByCreatedAtDesc(clientMac, router.getId());
+        if (existing.isPresent()
+                && existing.get().getPkg().getId().equals(pkg.getId())
+                && (existing.get().getStatus() == PortalSessionStatus.PENDING_PAYMENT
+                || existing.get().getStatus() == PortalSessionStatus.ACTIVE)) {
+            PortalSession reuse = existing.get();
+            reuse.setClientIp(request.getClientIp());
+            return toResponse(portalSessionRepository.save(reuse));
+        }
+
         PortalSession session = PortalSession.builder()
                 .clientIp(request.getClientIp())
-                .clientMac(normalizeMac(request.getClientMac()))
+                .clientMac(clientMac)
                 .router(router)
                 .pkg(pkg)
                 .status(PortalSessionStatus.PENDING_PAYMENT)
