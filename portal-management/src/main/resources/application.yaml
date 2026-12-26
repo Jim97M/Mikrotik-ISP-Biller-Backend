@@ -11,6 +11,7 @@ spring:
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
         spring.json.trusted.packages: com.paymentservice.event,com.portal_management.event
+        spring.json.value.default.type: com.portal_management.event.PaymentCompletedEvent
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     enabled: true

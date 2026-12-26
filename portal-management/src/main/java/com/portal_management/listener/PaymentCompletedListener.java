@@ -1,6 +1,5 @@
 package com.portal_management.listener;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.portal_management.entity.PortalSession;
 import com.portal_management.enums.PortalSessionStatus;
 import com.portal_management.event.PaymentCompletedEvent;
@@ -21,11 +20,8 @@ public class PaymentCompletedListener {
 
     private final PortalSessionRepository portalSessionRepository;
     private final PortalSessionService portalSessionService;
-    private final ObjectMapper objectMapper;
-
     @KafkaListener(topics = "payment.completed", groupId = "portal-management")
-    public void handlePaymentCompleted(Object payload) {
-        PaymentCompletedEvent event = objectMapper.convertValue(payload, PaymentCompletedEvent.class);
+    public void handlePaymentCompleted(PaymentCompletedEvent event) {
         log.info("Received payment.completed event {} for portal session {}",
                 event.getEventId(), event.getPortalSessionId());
 
