@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-payments
+      author: james
+      changes:
+        - createTable:
+            tableName: payments
+            columns:
+              - column: { name: id, type: UUID, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: portal_session_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: package_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: router_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: amount, type: DECIMAL(12,2), constraints: { nullable: false } }
+              - column: { name: currency, type: VARCHAR(3), constraints: { nullable: false } }
+              - column: { name: phone_number, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: provider, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: status, type: VARCHAR(30), constraints: { nullable: false } }
+              - column: { name: merchant_request_id, type: VARCHAR(100) }
+              - column: { name: checkout_request_id, type: VARCHAR(100) }
+              - column: { name: mpesa_receipt_number, type: VARCHAR(100) }
+              - column: { name: transaction_date, type: TIMESTAMP }
+              - column: { name: failure_code, type: VARCHAR(30) }
+              - column: { name: failure_message, type: VARCHAR(500) }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: updated_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: completed_at, type: TIMESTAMP }
+              - column: { name: expires_at, type: TIMESTAMP }
+        - addUniqueConstraint:
+            tableName: payments
+            columnNames: checkout_request_id
+            constraintName: uq_payments_checkout_request
+        - addUniqueConstraint:
+            tableName: payments
+            columnNames: mpesa_receipt_number
+            constraintName: uq_payments_mpesa_receipt
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_portal_session
+            columns:
+              - column: { name: portal_session_id }
+        - createIndex:
+            tableName: payments
+            indexName: idx_payments_status_created
+            columns:
+              - column: { name: status }
+              - column: { name: created_at }

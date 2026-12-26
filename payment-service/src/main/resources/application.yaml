@@ -1,3 +1,16 @@
+server:
+  port: 8084
+
 spring:
   application:
     name: Payment-Service
+  datasource:
+    url: jdbc:postgresql://localhost:5434/payment_db?autoReconnect=true
+    username: ${DATABASE_USERNAME:payment_user}
+    password: ${DATABASE_PASSWORD:payment_pass}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+    default-schema: public
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
