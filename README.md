@@ -2,7 +2,7 @@
 
 A Spring Boot microservices system with service discovery, centralized configuration, synchronous (gRPC) and asynchronous (Kafka) communication, and isolated per-service databases.
 
----
+----
 
 ## Table of Contents
 
