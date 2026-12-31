@@ -9,6 +9,11 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.Map;
 import java.util.function.Function;
@@ -37,11 +42,11 @@ public class JwtUtils {
                 .setSubject(jwtSubject)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date((new Date()).getTime() + jwtExp))
-                .signWith(SignatureAlgorithm.HS512, jwtSecret);
+                .signWith(SignatureAlgorithm.HS512, signingKey(jwtSecret));
     }
 
     public String getUserNameFromJwtToken(String token){
-        Claims claims = Jwts.parser().setSigningKey(jwtSecret).build().parseClaimsJws(token).getBody();
+        Claims claims = Jwts.parser().setSigningKey(signingKey(jwtSecret)).build().parseClaimsJws(token).getBody();
         String username = claims.getSubject();
 
         logger.info("Username From JWT Token Is {}", username);
@@ -56,7 +61,7 @@ public class JwtUtils {
                 .setSubject(subject)
                 .setIssuedAt(new Date((new Date()).getTime()))
                 .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
-                .signWith(SignatureAlgorithm.HS256, jwtSecret)
+                .signWith(SignatureAlgorithm.HS256, signingKey(jwtSecret, "SHA-256", "HmacSHA256"))
                 .compact();
     }
 
@@ -65,7 +70,7 @@ public class JwtUtils {
     public boolean validateJwtToken(String authToken){
 
         try {
-            Jwts.parser().setSigningKey(jwtSecret).build().parseClaimsJws(authToken);
+            Jwts.parser().setSigningKey(signingKey(jwtSecret)).build().parseClaimsJws(authToken);
             return true;
         } catch (SignatureException e) {
             logger.error("Invalid JWT Signature: {}", e.getMessage());
@@ -94,6 +99,20 @@ public class JwtUtils {
     }
 
     private Claims extractAllClaims(String token){
-        return Jwts.parser().setSigningKey(jwtSecret).build().parseClaimsJws(token).getBody();
+        return Jwts.parser().setSigningKey(signingKey(jwtSecret)).build().parseClaimsJws(token).getBody();
+    }
+
+    private SecretKey signingKey(String secret) {
+        return signingKey(secret, "SHA-512", "HmacSHA512");
+    }
+
+    private SecretKey signingKey(String secret, String digestAlgorithm, String keyAlgorithm) {
+        try {
+            byte[] keyBytes = MessageDigest.getInstance(digestAlgorithm)
+                    .digest(secret.getBytes(StandardCharsets.UTF_8));
+            return new SecretKeySpec(keyBytes, keyAlgorithm);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(digestAlgorithm + " is unavailable", e);
+        }
     }
 }
