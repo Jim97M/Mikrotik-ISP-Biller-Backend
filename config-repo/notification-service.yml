@@ -1,0 +1,36 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5435/notification_db?autoReconnect=true}
+    username: ${SPRING_DATASOURCE_USERNAME:${DATABASE_USERNAME:notification_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DATABASE_PASSWORD:notification_pass}}
+  kafka:
+    consumer:
+      group-id: notification-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.notification_service.notification.event
+        session.timeout.ms: 30000
+        heartbeat.interval.ms: 3000
+        request.timeout.ms: 60000
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  resend:
+    api-key: ${RESEND_API_KEY:}
+  mail:
+    host: ${SPACESHIP_SMTP_HOST:smtp.spacemail.com}
+    port: ${SPACESHIP_SMTP_PORT:587}
+    username: ${SPACESHIP_SMTP_USER:}
+    password: ${SPACESHIP_SMTP_PASS:}
+    from: ${SPACESHIP_FROM_EMAIL:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+notification:
+  from-email: ${SPACESHIP_FROM_EMAIL:}

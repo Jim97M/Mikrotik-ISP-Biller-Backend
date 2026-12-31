@@ -26,6 +26,8 @@ FROM eclipse-temurin:17-jre-alpine
 
 WORKDIR /app
 
+RUN apk add --no-cache curl
+
 # Copy only the built jar from the build stage — keeps final image small
 COPY --from=build /app/target/*.jar app.jar
 

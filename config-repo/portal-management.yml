@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5437/portalmanagement_db?autoReconnect=true}
+    username: ${SPRING_DATASOURCE_USERNAME:${DATABASE_USERNAME:portalmanagement_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DATABASE_PASSWORD:portalmanagement_pass}}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+    default-schema: public
+  kafka:
+    consumer:
+      group-id: portal-management
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.paymentservice.event,com.portal_management.event
+        spring.json.value.default.type: com.portal_management.event.PaymentCompletedEvent
+
+app:
+  encryption:
+    password: ${APP_ENCRYPTION_PASSWORD:change-this-encryption-password}
+    salt: ${APP_ENCRYPTION_SALT:change-this-encryption-salt}
