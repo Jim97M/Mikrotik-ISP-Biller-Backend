@@ -1,6 +1,5 @@
 eureka:
   client:
-    enabled: false          # ← this is the key line — prevents EurekaClient bean creation entirely
     register-with-eureka: false
     fetch-registry: false
   instance:
