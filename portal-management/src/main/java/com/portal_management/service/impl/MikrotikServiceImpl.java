@@ -3,6 +3,7 @@ package com.portal_management.service.impl;
 import com.portal_management.entity.Router;
 import com.portal_management.enums.PackageType;
 import com.portal_management.exception.MikrotikIntegrationException;
+import com.portal_management.payload.response.router.ActiveConnectionResponse;
 import com.portal_management.service.MikrotikService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -122,6 +123,30 @@ public class MikrotikServiceImpl implements MikrotikService {
         }
     }
 
+    @Override
+    public List<ActiveConnectionResponse> getActiveConnections(Router router) {
+        try (ApiConnection connection = connect(router)) {
+            List<Map<String, String>> active = connection.execute("/ip/hotspot/active/print");
+            return active.stream()
+                    .map(row -> ActiveConnectionResponse.builder()
+                            .id(row.get(".id"))
+                            .user(row.get("user"))
+                            .address(row.get("address"))
+                            .macAddress(row.get("mac-address"))
+                            .uptime(row.get("uptime"))
+                            .bytesIn(parseLong(row.get("bytes-in")))
+                            .bytesOut(parseLong(row.get("bytes-out")))
+                            .loginBy(row.get("login-by"))
+                            .build())
+                    .toList();
+        } catch (Exception e) {
+            log.error("Failed to fetch active hotspot connections from router '{}' ({}:{})",
+                    router.getName(), router.getHost(), router.getApiPort(), e);
+            throw new MikrotikIntegrationException(
+                    "Failed to fetch active connections from router " + router.getName(), e);
+        }
+    }
+
     private ApiConnection connect(Router router) throws Exception {
         ApiConnection connection = ApiConnection.connect(
                 SocketFactory.getDefault(),
@@ -134,6 +159,18 @@ public class MikrotikServiceImpl implements MikrotikService {
 
     private void appendParameter(StringBuilder command, String name, String value) {
         command.append(' ').append(name).append('=').append(value);
+    }
+
+    private long parseLong(String value) {
+        if (value == null || value.isBlank()) {
+            return 0;
+        }
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            log.warn("Ignoring invalid MikroTik numeric value '{}'", value);
+            return 0;
+        }
     }
 
     private String appendParameter(String command, String name, String value) {

@@ -4,6 +4,7 @@ import com.portal_management.entity.Router;
 import com.portal_management.exception.RouterNotFoundException;
 import com.portal_management.payload.request.router.RouterRequest;
 import com.portal_management.payload.response.router.RouterResponse;
+import com.portal_management.payload.response.router.ActiveConnectionResponse;
 import com.portal_management.repository.RouterRepository;
 import com.portal_management.service.RouterService;
 import com.portal_management.service.MikrotikService;
@@ -81,6 +82,13 @@ public class RouterServiceImpl implements RouterService {
         Router router = routerRepository.findById(id)
                 .orElseThrow(() -> new RouterNotFoundException(id));
         mikrotikService.testConnection(router);
+    }
+
+    @Override
+    public List<ActiveConnectionResponse> getActiveConnections(Long id) {
+        Router router = routerRepository.findById(id)
+                .orElseThrow(() -> new RouterNotFoundException(id));
+        return mikrotikService.getActiveConnections(router);
     }
 
     private RouterResponse toResponse(Router router) {
