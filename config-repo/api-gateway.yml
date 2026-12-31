@@ -1,23 +1,24 @@
 spring:
   cloud:
     gateway:
-      routes:
-        - id: user-service
-          uri: lb://USER-SERVICE
-          predicates:
-            - Path=/api/auth/**
-        - id: portal-management
-          uri: lb://PORTAL-MANAGEMENT
-          predicates:
-            - Path=/api/routers/**,/api/packages/**,/api/portal-sessions/**
-        - id: payment-service
-          uri: lb://PAYMENT-SERVICE
-          predicates:
-            - Path=/api/payments/**,/api/v1/payments/**
-        - id: notification-service
-          uri: lb://NOTIFICATION-SERVICE
-          predicates:
-            - Path=/api/email/**
+      mvc:
+        routes:
+          - id: user-service
+            uri: lb://USER-SERVICE
+            predicates:
+              - Path=/api/auth/**
+          - id: portal-management
+            uri: lb://PORTAL-MANAGEMENT
+            predicates:
+              - Path=/api/routers/**,/api/packages/**,/api/portal-sessions/**
+          - id: payment-service
+            uri: lb://PAYMENT-SERVICE
+            predicates:
+              - Path=/api/payments/**,/api/v1/payments/**
+          - id: notification-service
+            uri: lb://NOTIFICATION-SERVICE
+            predicates:
+              - Path=/api/email/**
       globalcors:
         cors-configurations:
           '[/**]':
