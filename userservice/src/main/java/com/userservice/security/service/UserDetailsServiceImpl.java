@@ -38,9 +38,13 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private static final Logger logger = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
-    public UserDetailsServiceImpl(UserRepository userRepository, RolePermissionsRepository rolePermissionsRepository) {
+    public UserDetailsServiceImpl(
+            UserRepository userRepository,
+            RolePermissionsRepository rolePermissionsRepository,
+            RedisTemplate<String, Object> redisTemplate) {
         this.userRepository = userRepository;
         this.rolePermissionsRepository = rolePermissionsRepository;
+        this.redisTemplate = redisTemplate;
     }
 
     @Override
