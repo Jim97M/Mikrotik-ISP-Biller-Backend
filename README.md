@@ -154,7 +154,7 @@ Each service gets its own isolated Postgres container — separate credentials, 
 | notification-db | 5435 |
 
 ### API Gateway
-Single external entry point (`localhost:8080`). Routes incoming requests to the correct internal service using Eureka-based discovery, so clients never need to know internal service addresses.
+Single external entry point (`localhost:8081`). Routes incoming requests to the correct internal service using Eureka-based discovery, so clients never need to know internal service addresses.
 
 ---
 
