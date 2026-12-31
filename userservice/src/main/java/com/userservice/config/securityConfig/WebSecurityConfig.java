@@ -67,6 +67,7 @@ public class WebSecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/api/auth/**", "/api/auth/register", "/api/auth/login", "/api/auth/verify-otp", "/api/auth/logout", "/api/v1/role/**", "/api/v1/services/**","/api/deliveries/**","/api/deliveries/update-delivery-and-items/**", "/api/variants/**", "/api/activity/**").permitAll()
                         .requestMatchers(SWAGGER_WHITELIST).permitAll()
                         .requestMatchers("/api/available-services/**", "/api/user-roles/**", "/api/role-permissions/**", "/api/service-permissions/**", "/api/deliveries/**", "/api/customers/**", "/api/opportunities/**").permitAll()
