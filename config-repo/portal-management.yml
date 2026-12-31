@@ -18,6 +18,5 @@ spring:
 
 app:
   encryption:
-    password: ${APP_ENCRYPTION_PASSWORD=3543teret34}
-    salt: ${APP_ENCRYPTION_SALT=3245abcd1234ef56}
-
+    password: ${APP_ENCRYPTION_PASSWORD:3543teret34}
+    salt: ${APP_ENCRYPTION_SALT:3245abcd1234ef56}
