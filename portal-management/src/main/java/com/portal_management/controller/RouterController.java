@@ -2,6 +2,7 @@ package com.portal_management.controller;
 
 import com.portal_management.payload.request.router.RouterRequest;
 import com.portal_management.payload.response.router.RouterResponse;
+import com.portal_management.payload.response.router.ActiveConnectionResponse;
 import com.portal_management.service.RouterService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -41,6 +42,11 @@ public class RouterController {
     public ResponseEntity<Void> testConnection(@PathVariable Long id) {
         routerService.testConnection(id);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/{id}/connections")
+    public List<ActiveConnectionResponse> getActiveConnections(@PathVariable Long id) {
+        return routerService.getActiveConnections(id);
     }
 
     @DeleteMapping("/{id}")
