@@ -188,6 +188,9 @@ services:
       - "9090:9090"
     environment:
       SPRING_PROFILES_ACTIVE: docker
+      SERVER_PORT: 8081
+      EUREKA_INSTANCE_NON_SECURE_PORT: 8081
+      EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
       SPRING_DATASOURCE_URL: jdbc:postgresql://auth-db:5432/auth_db
       SPRING_DATASOURCE_USERNAME: auth_user
       SPRING_DATASOURCE_PASSWORD: auth_pass
