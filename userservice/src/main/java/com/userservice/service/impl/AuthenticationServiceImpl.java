@@ -112,7 +112,11 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             throw new APIConflictException("Email Already Exists, Please Try Another Email");
         }
 
-        String password = generateRandomPassword();
+        String password = request.getPassword();
+
+        if (password == null || password.isBlank()) {
+            password = generateRandomPassword();
+        }
 
         User user = User.builder()
                 .email(request.getEmail().toLowerCase())
