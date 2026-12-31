@@ -8,6 +8,14 @@ spring:
     enabled: true
     default-schema: public
 
+server:
+  port: 8081
+
+eureka:
+  instance:
+    non-secure-port: 8081
+    prefer-ip-address: true
+
 token:
   expiration: 6000000
   refreshexpiration: 1200000000
