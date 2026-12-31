@@ -1,26 +1,8 @@
-server:
-  port: 8091
 spring:
   application:
     name: portal-management
-  kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    consumer:
-      group-id: portal-management
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: com.paymentservice.event,com.portal_management.event
-        spring.json.value.default.type: com.portal_management.event.PaymentCompletedEvent
-  liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.yaml
-    enabled: true
-    default-schema: public
-  datasource:
-    url: jdbc:postgresql://localhost:5437/portalmanagement_db?autoReconnect=true
-    username: ${DATABASE_USERNAME:portalmanagement_user}
-    password: ${DATABASE_PASSWORD:portalmanagement_pass}
-app:
-  encryption:
-    password: 3543teret34
-    salt: 3245abcd1234ef56
+  config:
+    import: configserver:http://localhost:8888
+
+server:
+  port: 8091

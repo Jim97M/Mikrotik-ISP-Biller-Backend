@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/auth_db?autoReconnect=true}
+    username: ${SPRING_DATASOURCE_USERNAME:${DATABASE_USERNAME:auth_user}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${DATABASE_PASSWORD:auth_pass}}
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+    default-schema: public
+
+token:
+  expiration: 6000000
+  refreshexpiration: 1200000000
+  secret: ${TOKEN_SECRET:change-this-token-secret}

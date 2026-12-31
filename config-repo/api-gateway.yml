@@ -1,0 +1,28 @@
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/auth/**
+        - id: portal-management
+          uri: lb://PORTAL-MANAGEMENT
+          predicates:
+            - Path=/api/routers/**,/api/packages/**,/api/portal-sessions/**
+        - id: payment-service
+          uri: lb://PAYMENT-SERVICE
+          predicates:
+            - Path=/api/payments/**,/api/v1/payments/**
+        - id: notification-service
+          uri: lb://NOTIFICATION-SERVICE
+          predicates:
+            - Path=/api/email/**
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: http://localhost:3000
+            allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+            allowed-headers: Content-Type,Authorization,Accept,Origin,X-Requested-With,X-Csrf-Token,If-Match
+            allow-credentials: true
+            max-age: 3600
