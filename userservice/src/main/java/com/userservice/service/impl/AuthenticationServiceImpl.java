@@ -204,15 +204,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (user != null && passwordMatches(request.getPassword(), user.getPassword())) {
 
 
-
             Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(user.getEmail().toLowerCase(), request.getPassword()));
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-
-//            TerritoryDto territoryDto = TerritoryMapper.toDto(user.getTerritory());
-
-
-//            TerritoryDto territoryDto = territoryRepository.findTerritoryDtoByUserId(user.getId());
 
             String jwt = jwtUtils.generateJwtToken(authentication);
 
@@ -236,6 +230,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             long durationInMillis = Duration.between(Instant.now(), refreshToken.getExpiryDate()).toMillis();
 
             return ResponseEntity.ok().body(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), user.getPhoneNumber(), user.getFirstname(), user.getLastname(), refreshToken.getRefreshToken(), durationInMillis, roles, services));
+
 
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email or Password Is Incorrect");
