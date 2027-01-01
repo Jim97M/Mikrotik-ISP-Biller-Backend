@@ -1,6 +1,7 @@
 package com.userservice.web.rest;
 
 import com.userservice.payload.request.LoginRequest;
+import com.userservice.payload.request.OtpRequest;
 import com.userservice.payload.request.UserRegistrationRequest;
 import com.userservice.payload.response.user.UserRegistrationResponse;
 import com.userservice.security.jwt.JwtUtils;
@@ -47,5 +48,11 @@ public class AuthenticationController {
     @CrossOrigin(origins = "*")
     public ResponseEntity<?> loginUser(@Valid @RequestBody LoginRequest loginRequest){
         return authenticationService.loginUser(loginRequest);
+    }
+
+    @PostMapping("/login/2fa/verify")
+    @CrossOrigin(origins = "*")
+    public ResponseEntity<?> verifyLoginTwoFactor(@Valid @RequestBody OtpRequest otpRequest) {
+        return authenticationService.verifyOtpAndLogin(otpRequest);
     }
 }

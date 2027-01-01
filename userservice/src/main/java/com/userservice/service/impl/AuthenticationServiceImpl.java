@@ -202,36 +202,19 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
 
         if (user != null && passwordMatches(request.getPassword(), user.getPassword())) {
-
-
-            Authentication authentication = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(user.getEmail().toLowerCase(), request.getPassword()));
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-
-
-            String jwt = jwtUtils.generateJwtToken(authentication);
-
-            UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-
-            List<JwtResponse.ServicePermission> services = userDetails.getAuthorities().stream()
-                    .map(GrantedAuthority::getAuthority)
-                    .map(authority -> {
-                        String[] parts = authority.split(":");
-                        return new JwtResponse.ServicePermission(parts[0], parts[1]);
-                    })
-                    .collect(Collectors.toList());
-
-            List<String> roles = user.getRoles().stream()
-                    .map(UserRoles::getRoleName)
-                    .collect(Collectors.toList());
-
-
-            RefreshToken refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
-
-            long durationInMillis = Duration.between(Instant.now(), refreshToken.getExpiryDate()).toMillis();
-
-            return ResponseEntity.ok().body(new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), user.getPhoneNumber(), user.getFirstname(), user.getLastname(), refreshToken.getRefreshToken(), durationInMillis, roles, services));
-
-
+            String otp = otpService.generateAndSave(user.getEmail(), OtpType.LOGIN_2FA);
+            EmailRequestEvent event = new EmailRequestEvent(
+                    user.getEmail(),
+                    "MikroTik Admin login verification",
+                    "Your login verification code is: " + otp + ". It expires in 5 minutes."
+            );
+            kafkaTemplate.send("email-request-topic", user.getEmail(), event);
+            logger.info("Published login 2FA OTP email event for: {}", user.getEmail());
+            return ResponseEntity.ok().body(java.util.Map.of(
+                    "requiresTwoFactor", true,
+                    "email", user.getEmail(),
+                    "message", "A verification code has been sent to your email."
+            ));
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Email or Password Is Incorrect");
 
@@ -245,7 +228,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             return ResponseEntity.badRequest().body("User Not Found");
         }
 
-        boolean otpValid = otpService.verify(otpRequest.getEmail(), otpRequest.getOtp(), OtpType.REGISTRATION);
+        boolean otpValid = otpService.verify(otpRequest.getEmail(), otpRequest.getOtp(), OtpType.LOGIN_2FA);
         if (!otpValid) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Wrong or expired OTP, please try again");
         }
