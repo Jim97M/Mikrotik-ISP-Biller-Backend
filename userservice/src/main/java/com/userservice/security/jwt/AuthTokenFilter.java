@@ -34,7 +34,8 @@ public class AuthTokenFilter extends OncePerRequestFilter {
         return path.equals("/actuator/health")
                 || path.equals("/actuator/info")
                 || path.equals("/api/auth/register")
-                || path.equals("/api/auth/login");
+                || path.equals("/api/auth/login")
+                || path.equals("/api/auth/login/2fa/verify");
     }
 
     @Override
