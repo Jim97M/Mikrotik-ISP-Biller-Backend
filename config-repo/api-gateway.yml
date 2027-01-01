@@ -22,7 +22,10 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowed-origins: http://localhost:3000
+            allowed-origins:
+              - http://localhost:3000
+              - https://mikrotikadmin.waridi.org
+              - https://portalapi.waridi.org
             allowed-methods: GET,POST,PUT,DELETE,OPTIONS
             allowed-headers: Content-Type,Authorization,Accept,Origin,X-Requested-With,X-Csrf-Token,If-Match
             allow-credentials: true
