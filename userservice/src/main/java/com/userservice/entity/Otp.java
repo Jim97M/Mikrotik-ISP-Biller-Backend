@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "otps")
 @AllArgsConstructor
-@NoArgsConstructor
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Otp implements Serializable {
 
@@ -40,6 +39,9 @@ public class Otp implements Serializable {
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    public Otp() {
+    }
 
     private Otp(Builder builder) {
         this.email = builder.email;
