@@ -1,14 +1,16 @@
 package com.userservice.publisher;
 
 import com.userservice.event.EmailRequestEvent;
-import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 @Component
-@RequiredArgsConstructor
 public class EmailEventProducer {
 
     private final KafkaTemplate<String, Object> kafkaTemplate;
+
+    public EmailEventProducer(KafkaTemplate<String, Object> kafkaTemplate) {
+        this.kafkaTemplate = kafkaTemplate;
+    }
 
     public void sendOtpEmail(String email, String otp) {
 
